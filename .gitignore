@@ -1,0 +1,15 @@
+# Contains playground credentials
+INSTRUCTIONS.md
+PROGRESS.md
+
+# Terraform (the lock file is committed on purpose)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/

@@ -1,0 +1,4 @@
+# Allowlist: nothing enters the build context unless named here
+*
+!hello_world.py
+!requirements.txt
