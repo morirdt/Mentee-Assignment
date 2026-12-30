@@ -2,7 +2,7 @@
 
 How we take `hello_world.py` from a commit to a running, versioned service in AWS. The brief has a 2-hour budget, so we choose the simplest option that is still good practice and write down what we gave up.
 
-Status, decisions and verification evidence live in [PROGRESS.md](PROGRESS.md).
+Status, decisions and verification evidence are tracked in `PROGRESS.md`, a local working file that is not published.
 
 ## Working rules
 
@@ -76,7 +76,7 @@ A small FastAPI app served by uvicorn, with one process per container; ECS scale
 - [x] Write the `Dockerfile`: slim Python base pinned by digest, dependencies installed before the code is copied, non-root user, uvicorn as the main process
 - [x] Put the version in the image as `APP_VERSION` and as the `org.opencontainers.image.version` label
 - [x] Add `.dockerignore`
-- [ ] Scan the full git history for secrets, then make the repo public (it is private today; Mori approves first)
+- [x] Scan the full git history for secrets, then make the repo public (it is private today; Mori approves first)
 
 **Done when:**
 
@@ -102,13 +102,13 @@ The first release is `0.1.0`. The image tag, the label, `APP_VERSION` and the gi
 
 **Tasks**
 
-- [ ] Write the version script with tests for each bump, the first release, and a re-run on an already tagged commit
-- [ ] Terraform: ECR repository with immutable tags, scan on push, and a lifecycle rule that keeps recent images for rollback
-- [ ] Terraform: role `exam-github-deploy` with the `candidate-exam-boundary` boundary, limited to this repo's `main` branch and this ECR repository; check the repo's actual OIDC subject format before writing the trust policy
+- [x] Write the version script with tests for each bump, the first release, and a re-run on an already tagged commit
+- [x] Terraform: ECR repository with immutable tags, scan on push, and a lifecycle rule that keeps recent images for rollback
+- [x] Terraform: role `exam-github-deploy` with the `candidate-exam-boundary` boundary, limited to this repo's `main` branch and this ECR repository; check the repo's actual OIDC subject format before writing the trust policy
 - [ ] Mori reviews the `terraform plan` output and approves the apply
-- [ ] Write the workflow: third-party actions pinned to commit SHAs, minimal permissions, Docker layer cache, one release at a time
-- [ ] Make re-runs safe: reuse the tag if the commit already has one, and skip the push if the image already exists
-- [ ] Configure Dependabot for the base image, Python packages and actions
+- [x] Write the workflow: third-party actions pinned to commit SHAs, minimal permissions, Docker layer cache, one release at a time
+- [x] Make re-runs safe: reuse the tag if the commit already has one, and skip the push if the image already exists
+- [x] Configure Dependabot for the base image, Python packages and actions
 - [ ] Mori approves the first push that publishes an image
 
 **Done when:**

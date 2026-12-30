@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Base image security fixes arrive as a new digest; merging the pull request releases a patch
+  - package-ecosystem: docker
+    directory: /service
+    schedule:
+      interval: daily
+
+  - package-ecosystem: uv
+    directory: /service
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
