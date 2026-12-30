@@ -16,7 +16,7 @@ def test_reports_version(monkeypatch, env, expected):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Hello, World!", "version": expected}
+    assert response.json() == {"message": "deliberately wrong", "version": expected}
 
 
 def test_health():
