@@ -42,6 +42,7 @@ Costs are rough estimates from memory, to be checked against AWS pricing before 
 | **One task** | Half the compute cost; deploys still start the new task before stopping the old one | A crash means a short outage | Two or more tasks across zones |
 | **One environment** | Fits the time budget | No staging step before live | Staging, then promote the same image |
 | **Local Terraform state** | One person, short-lived project | No locking or sharing, and losing the file means importing resources by hand | S3 backend with locking |
+| **Scan blocks only fixable vulnerabilities**, on a Debian slim base | Blocking on issues nobody has fixed yet would stop every release without making it safer | The image carries known, unfixed issues in system packages the app doesn't use | A smaller base such as distroless, plus alerts when a fix appears |
 | **Small version script**, not semantic-release | Every change must release; standard tools skip some commit types by default | We own and test about 20 lines | Reconsider once changelogs matter |
 
 ---
@@ -105,11 +106,11 @@ The first release is `0.1.0`. The image tag, the label, `APP_VERSION` and the gi
 - [x] Write the version script with tests for each bump, the first release, and a re-run on an already tagged commit
 - [x] Terraform: ECR repository with immutable tags, scan on push, and a lifecycle rule that keeps recent images for rollback
 - [x] Terraform: role `exam-github-deploy` with the `candidate-exam-boundary` boundary, limited to this repo's `main` branch and this ECR repository; check the repo's actual OIDC subject format before writing the trust policy
-- [ ] Mori reviews the `terraform plan` output and approves the apply
+- [x] Mori reviews the `terraform plan` output and approves the apply
 - [x] Write the workflow: third-party actions pinned to commit SHAs, minimal permissions, Docker layer cache, one release at a time
 - [x] Make re-runs safe: reuse the tag if the commit already has one, and skip the push if the image already exists
 - [x] Configure Dependabot for the base image, Python packages and actions
-- [ ] Mori approves the first push that publishes an image
+- [x] Mori approves the first push that publishes an image
 
 **Done when:**
 
