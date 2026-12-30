@@ -132,7 +132,7 @@ After a failed deploy, ECS can roll back and report the service as stable on the
 - [x] Terraform: role `exam-ecs-execution` with the permissions boundary; no task role, because the app never calls AWS
 - [x] Extend `exam-github-deploy` to update this service only, and to pass only the execution role
 - [x] Tell Terraform to ignore the service's task definition, so it doesn't undo pipeline deploys
-- [ ] Mori reviews the `terraform plan` output with an updated cost estimate and approves the apply
+- [x] Mori reviews the `terraform plan` output with an updated cost estimate and approves the apply
 - [x] Add the deploy job, ending with a check that the public URL returns the version just released
 
 **Done when:**
