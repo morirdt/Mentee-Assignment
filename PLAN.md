@@ -148,10 +148,10 @@ We do both, because each is a small addition to what already exists.
 
 **Tasks**
 
-- [ ] **Failed builds stop the release:** the tag, push and deploy steps run only after the tests, container smoke test and Trivy scan pass
-- [ ] **Automatic rollback:** turn on the ECS deployment circuit breaker
-- [ ] **Manual rollback:** add a workflow that takes an existing version and deploys that image without rebuilding it
-- [ ] Mori approves the rollback demonstration, since it changes the live service
+- [x] **Failed builds stop the release:** the tag, push and deploy steps run only after the tests, container smoke test and Trivy scan pass
+- [x] **Automatic rollback:** turn on the ECS deployment circuit breaker
+- [x] **Manual rollback:** add a workflow that takes an existing version and deploys that image without rebuilding it
+- [x] Mori approves the rollback demonstration, since it changes the live service
 
 **Done when:**
 
@@ -161,7 +161,7 @@ We do both, because each is a small addition to what already exists.
 
 ## 5. Be ready to explain
 
-Short answers in `README.md`, based on what we built. Starting positions:
+The answers are in [README.md](README.md#design-questions), based on what we built. These were the starting positions:
 
 | Topic | Starting answer |
 |---|---|
@@ -175,8 +175,8 @@ Short answers in `README.md`, based on what we built. Starting positions:
 
 **Tasks**
 
-- [ ] Write `README.md`: what it is, architecture, how to run it locally, release, check the live version and roll back
-- [ ] Answer all seven topics, updating the table above wherever the build turned out differently
+- [x] Write `README.md`: what it is, architecture, how to run it locally, release, check the live version and roll back
+- [x] Answer all seven topics, updating the table above wherever the build turned out differently
 - [ ] Mori reads the answers and can defend each without notes
 
 **Done when:** every topic has an answer that matches the final code, and every README command has been run as written.

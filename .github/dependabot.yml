@@ -5,6 +5,10 @@ updates:
     directory: /service
     schedule:
       interval: daily
+    ignore:
+      # Moving to a new Python version is a planned change, and would hide fixes to the current one
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: uv
     directory: /service
