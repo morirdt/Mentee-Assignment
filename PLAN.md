@@ -185,9 +185,9 @@ The answers are in [README.md](README.md#design-questions), based on what we bui
 
 **Tasks**
 
-- [ ] Re-check every definition of done against the live system
-- [ ] Final secrets scan of the public repo
-- [ ] Mori decides whether to keep the resources for the review or remove them
+- [x] Re-check every definition of done against the live system
+- [x] Final secrets scan of the public repo
+- [x] Mori decides whether to keep the resources for the review or remove them
 - [ ] When the review is over and Mori approves: disable the pipeline, run `terraform destroy`, and confirm nothing billable is left
 
 **Done when:** `PROGRESS.md` shows every section verified, and the keep-or-remove decision is recorded.
