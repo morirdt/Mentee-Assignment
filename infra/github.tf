@@ -46,12 +46,39 @@ data "aws_iam_policy_document" "github_deploy" {
     ]
     resources = [aws_ecr_repository.app.arn]
   }
+
+  # This action does not support resource-level permissions
+  statement {
+    actions   = ["ecs:DescribeTaskDefinition"]
+    resources = ["*"]
+  }
+
+  statement {
+    actions   = ["ecs:RegisterTaskDefinition"]
+    resources = ["${aws_ecs_task_definition.app.arn_without_revision}:*"]
+  }
+
+  statement {
+    actions   = ["ecs:DescribeServices", "ecs:UpdateService"]
+    resources = [aws_ecs_service.app.arn]
+  }
+
+  statement {
+    actions   = ["iam:PassRole"]
+    resources = [aws_iam_role.ecs_execution.arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
 }
 
 resource "aws_iam_role" "github_deploy" {
   name                 = "exam-github-deploy"
   assume_role_policy   = data.aws_iam_policy_document.github_trust.json
-  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/candidate-exam-boundary"
+  permissions_boundary = local.permissions_boundary
 }
 
 resource "aws_iam_role_policy" "github_deploy" {

@@ -1,0 +1,63 @@
+name: Deploy
+
+# Called by every release. Run it by hand with an older version to roll back.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to run, for example 0.1.0. It must already be in ECR.
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: deploy
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      id-token: write # sign in to AWS
+    env:
+      VERSION: ${{ inputs.version }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-2
+
+      - name: Check the version exists
+        run: aws ecr describe-images --repository-name hello-world --image-ids "imageTag=$VERSION"
+
+      - name: Deploy
+        run: |
+          # Copy the latest task definition and change only the image
+          aws ecs describe-task-definition --task-definition hello-world --query taskDefinition |
+            jq '.containerDefinitions[0].image |= sub(":[^:]+$"; ":" + env.VERSION)
+              | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)' > task.json
+          task=$(aws ecs register-task-definition --cli-input-json file://task.json --query taskDefinition.taskDefinitionArn --output text)
+          aws ecs update-service --cluster hello-world --service hello-world --task-definition "$task" --query service.taskDefinition
+          aws ecs wait services-stable --cluster hello-world --services hello-world
+
+      # After an automatic rollback ECS is also "stable", but on the old version
+      - name: Check the live version
+        run: |
+          live=$(curl -sS --fail --max-time 5 --retry 5 --retry-all-errors "$APP_URL" | jq -r .version)
+          echo "expected $VERSION, live $live" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$live" = "$VERSION"
+
+      - name: Show recent service events
+        if: failure()
+        run: aws ecs describe-services --cluster hello-world --services hello-world --query 'services[0].events[:10].message'

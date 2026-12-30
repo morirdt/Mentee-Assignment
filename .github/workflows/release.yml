@@ -3,9 +3,9 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ["service/**", ".github/workflows/release.yml"]
+    paths: ["service/**", ".github/workflows/release.yml", ".github/workflows/deploy.yml"]
   pull_request:
-    paths: ["service/**", "scripts/**", ".github/workflows/release.yml"]
+    paths: ["service/**", "scripts/**", ".github/workflows/release.yml", ".github/workflows/deploy.yml"]
 
 permissions:
   contents: read
@@ -140,3 +140,11 @@ jobs:
           docker load < image.tar.gz
           docker tag "hello-world:$VERSION" "$REGISTRY/hello-world:$VERSION"
           docker push "$REGISTRY/hello-world:$VERSION"
+
+  deploy:
+    needs: [build, publish]
+    permissions:
+      id-token: write # sign in to AWS
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.build.outputs.version }}

@@ -18,4 +18,5 @@ LABEL org.opencontainers.image.version=$APP_VERSION
 # Numeric so orchestrators can verify it is not root
 USER 10001:10001
 EXPOSE 8080
-CMD ["uvicorn", "hello_world:app", "--host=0.0.0.0", "--port=8080"]
+# Keep idle connections open longer than the load balancer does (60s), or it can reuse a closed one and return a 502
+CMD ["uvicorn", "hello_world:app", "--host=0.0.0.0", "--port=8080", "--timeout-keep-alive=65"]

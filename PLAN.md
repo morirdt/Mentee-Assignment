@@ -30,15 +30,15 @@ Terraform creates the AWS resources. The pipeline only publishes images and depl
 
 ## Tradeoffs
 
-Costs are rough estimates from memory, to be checked against AWS pricing before we create anything.
+Prices are for London, from the AWS price list on 2026-12-30. Everything together costs about $0.056/hour, or $1.34/day, at demo traffic.
 
 | Choice | Why | What we give up | With more time or budget |
 |---|---|---|---|
 | **GitHub Actions**, not CodePipeline | The code is already on GitHub, it is free for public repos, and there is less to set up | The pipeline lives outside AWS | Same choice |
 | **ECS Fargate**, not Lambda, EKS or EC2 | Runs a normal container with no servers to patch, and has rolling deploys and rollback built in | Costs money while idle (about $0.015/hour for the smallest task); Lambda would be close to free | Same choice, with autoscaling |
-| **Own ALB**, not ECS Express Mode | Every part is visible in Terraform and easy to explain | More to configure, and about $0.03/hour; Express Mode would also give us HTTPS | Compare Express Mode properly |
+| **Own ALB**, not ECS Express Mode | Every part is visible in Terraform and easy to explain | More to configure, and about $0.036/hour with its two public IPs; Express Mode would also give us HTTPS | Compare Express Mode properly |
 | **HTTP only** | HTTPS on our own ALB needs a domain and certificate, which we don't have | No encryption in transit; acceptable only because the response is public and holds no user data | Domain, ACM certificate, redirect to HTTPS |
-| **Default VPC, public subnets** | No NAT gateway (about $0.05/hour plus traffic) and no network to build | Tasks have public IPs, though their security group accepts traffic only from the ALB | Private subnets with NAT or VPC endpoints |
+| **Default VPC, public subnets** | No NAT gateway (it bills by the hour plus traffic) and no network to build | Tasks have public IPs, though their security group accepts traffic only from the ALB | Private subnets with NAT or VPC endpoints |
 | **One task** | Half the compute cost; deploys still start the new task before stopping the old one | A crash means a short outage | Two or more tasks across zones |
 | **One environment** | Fits the time budget | No staging step before live | Staging, then promote the same image |
 | **Local Terraform state** | One person, short-lived project | No locking or sharing, and losing the file means importing resources by hand | S3 backend with locking |
@@ -128,12 +128,12 @@ After a failed deploy, ECS can roll back and report the service as stable on the
 
 **Tasks**
 
-- [ ] Terraform: cluster, task definition, service, log group with short retention, ALB, target group and security groups
-- [ ] Terraform: role `exam-ecs-execution` with the permissions boundary; no task role, because the app never calls AWS
-- [ ] Extend `exam-github-deploy` to update this service only, and to pass only the execution role
-- [ ] Tell Terraform to ignore the service's task definition, so it doesn't undo pipeline deploys
+- [x] Terraform: cluster, task definition, service, log group with short retention, ALB, target group and security groups
+- [x] Terraform: role `exam-ecs-execution` with the permissions boundary; no task role, because the app never calls AWS
+- [x] Extend `exam-github-deploy` to update this service only, and to pass only the execution role
+- [x] Tell Terraform to ignore the service's task definition, so it doesn't undo pipeline deploys
 - [ ] Mori reviews the `terraform plan` output with an updated cost estimate and approves the apply
-- [ ] Add the deploy job, ending with a check that the public URL returns the version just released
+- [x] Add the deploy job, ending with a check that the public URL returns the version just released
 
 **Done when:**
 
